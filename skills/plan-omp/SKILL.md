@@ -1,7 +1,7 @@
 ---
 name: plan-omp
 description: "Decision-complete planning in the style of oh-my-pi's /plan: explore read-only, write a plan another agent could execute with zero design decisions, get approval, then execute it step by step with real verification. Use only when the user says «plan-omp <task>» or «planifica <task>»."
-version: 2.0.0
+version: 2.0.1
 author: Jul879n
 license: MIT
 platforms: [linux, macos, windows]
@@ -13,7 +13,7 @@ metadata:
 
 # plan-omp — the plan is an execution spec
 
-Adapted from the /plan mode of oh-my-pi (MIT, github.com/can1357/oh-my-pi). Always reply in the user's language; the plan file is written in that language too.
+Adapted from the /plan mode of oh-my-pi (MIT, github.com/can1357/oh-my-pi). Always reply in the user's language; the plan file is written in that language too (code, commands and exact literals stay as they are).
 
 ## Mode rules
 - Read-only until approval: create, edit or delete nothing and run no command that changes the system. Allowed: `read_file`, `search_files`, `terminal` with read-only commands (`grep`, `cat`, `ls`, `git status/log/diff`, `docker ps`…), `delegate_task` for parallel read-only exploration, `clarify`, `todo_list`.
@@ -50,6 +50,8 @@ Scannable Markdown; depth follows the change. First line: `Plan rev N — <title
   - Critical values (config key, message, JSON field, command) as exact literals.
   - For every new path: handling of empty, missing, conflict or error, or why it needs none.
   - **Verify step:** mandatory last line: exact command (or concrete inspection) plus the observable expected result. It must run without executing later steps.
+  - No conditional or optional actions ("if X, skip/omit", "if it fails to import…"): resolve X now by reading the code and write the single path. Whatever stays unknowable goes to Assumptions with a pre-decided fallback.
+  - One Verify step per step, as `command → expected output`; do not repeat checks already listed in Verification.
 - Number steps `Step i/N`.
 - **Critical files & anchors** — up to 5 files that disambiguate non-obvious work: path, region, one-line reason.
 - **Verification** — end-to-end check with at least one test of the new behaviour (concrete input → observable output); exact commands and prerequisites.
